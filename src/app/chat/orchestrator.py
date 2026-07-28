@@ -114,7 +114,8 @@ _TIME_NOW_INSTRUCTION = (
 # chats from chat_steps, temporary chats from the client transcript — ADR-056), yet without this
 # instruction the model reads "remember X" as a request for cross-session memory and answers with a
 # contradictory "I cannot store data" disclaimer even while the fact sits in its context. Static
-# text (nothing interpolated) so the cached system prefix stays stable, same as _TIME_NOW_INSTRUCTION.
+# text (nothing interpolated) so the cached system prefix stays stable, same as
+# _TIME_NOW_INSTRUCTION.
 _CONVERSATION_MEMORY_INSTRUCTION = (
     "You always see the full history of the current conversation. When the user asks you to "
     "remember something, acknowledge it plainly — you can recall anything said earlier in this "
@@ -126,10 +127,7 @@ _CONVERSATION_MEMORY_INSTRUCTION = (
 # unchanged in this sprint (Q-012-1 default deferred); only the system prompt varies.
 _SYSTEM_PROMPT_CHAT = (
     "You are a helpful assistant integrated into an iOS app. Use tools when needed and "
-    "respond concisely. "
-    + _CONVERSATION_MEMORY_INSTRUCTION
-    + " "
-    + _TIME_NOW_INSTRUCTION
+    "respond concisely. " + _CONVERSATION_MEMORY_INSTRUCTION + " " + _TIME_NOW_INSTRUCTION
 )
 _SYSTEM_PROMPT_CODE = (
     "You are a coding assistant integrated into an iOS app. Favor precise, technical answers: "
