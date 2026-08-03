@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import datetime
+
 from pydantic import Field
 
 from app.schemas.common import StrictModel
@@ -9,6 +11,32 @@ from app.schemas.common import StrictModel
 
 class EffectivePolicyResponse(StrictModel):
     isSubscribed: bool = Field(description="Есть ли активная подписка.")
+    subscriptionExpiresAt: datetime.datetime | None = Field(
+        default=None,
+        description=(
+            "Момент окончания активной подписки (ISO8601), или `null` если подписки нет/истекла. "
+            "После него подписка лениво считается истёкшей и `isSubscribed` станет `false`."
+        ),
+    )
+    activeUntil: datetime.datetime | None = Field(
+        default=None,
+        description=(
+            "Синоним `subscriptionExpiresAt` для клиента: доступ активен до этого момента "
+            "(конец оплаченного периода)."
+        ),
+    )
+    plan: str | None = Field(
+        default=None,
+        description="Код тарифа активной подписки (например `week_9.99_not_trial`), или `null`.",
+    )
+    willRenew: bool | None = Field(
+        default=None,
+        description=(
+            "Активно ли автопродление активной подписки: `true` — продлится, `false` — отменена "
+            "(доступ до `subscriptionExpiresAt`/`activeUntil`), `null` — неизвестно (нет подписки "
+            "или канал без сведений об автопродлении)."
+        ),
+    )
     trialRemaining: int = Field(description="Остаток бесплатных пробных генераций (trial).")
     creditsBalance: int = Field(description="Текущий баланс кредитов (1 кредит = 1 сообщение).")
     byokEnabled: bool = Field(

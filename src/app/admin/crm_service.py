@@ -615,11 +615,12 @@ class CrmAdminService:
 
         await self._session.execute(
             text(
-                "INSERT INTO subscriptions (user_id, status, plan, expires_at, updated_at) "
-                "VALUES (:uid, 'active', :plan, :expires_at, now()) "
+                "INSERT INTO subscriptions "
+                "(user_id, status, plan, expires_at, will_renew, updated_at) "
+                "VALUES (:uid, 'active', :plan, :expires_at, true, now()) "
                 "ON CONFLICT (user_id) DO UPDATE SET "
                 "status = 'active', plan = EXCLUDED.plan, "
-                "expires_at = EXCLUDED.expires_at, updated_at = now()"
+                "expires_at = EXCLUDED.expires_at, will_renew = true, updated_at = now()"
             ),
             {"uid": str(user_id), "plan": product_id, "expires_at": new_expires},
         )

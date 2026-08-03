@@ -60,6 +60,8 @@ async def test_effective_trial_remaining_and_subscribed(db_session: AsyncSession
     assert eff.trial_remaining == 1
     assert eff.is_subscribed is False
     assert eff.can_generate_credits_mode is True
+    assert eff.subscription_expires_at is None
+    assert eff.subscription_will_renew is None
 
     uid2 = await seed_user(db_session, subscription="active", balance=5)
     eff2 = await effective(db_session, uid2)
