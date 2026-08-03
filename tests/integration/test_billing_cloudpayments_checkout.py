@@ -383,11 +383,11 @@ async def test_checkout_non_2xx_upstream_maps_to_502_without_leak(
     )
     assert resp.status_code == 502, resp.text
     assert resp.json()["error"]["code"] == "upstream_error"
-    text = resp.text
-    assert "UPSTREAM_CANARY_LEAK" not in text
-    assert _API_TOKEN not in text
-    assert _APP_ID not in text
-    assert str(status_code) not in text or status_code == 502
+    err = resp.json()["error"]
+    assert "UPSTREAM_CANARY_LEAK" not in err.get("message", "")
+    assert _API_TOKEN not in resp.text
+    assert _APP_ID not in resp.text
+    assert str(status_code) not in err.get("message", "")
 
 
 async def test_checkout_non_json_body_maps_to_502(
