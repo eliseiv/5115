@@ -16,6 +16,7 @@ from fastapi import APIRouter, Body, Depends, Path, Request
 from app.admin.service import AdminService
 from app.api_gateway.auth import require_admin
 from app.api_gateway.rate_limit import enforce_admin_limits
+from app.api_gateway.routers import crm_admin
 from app.config import get_settings
 from app.deps import client_ip, get_admin_service
 from app.errors import PayloadTooLargeError, RateLimitedError
@@ -38,6 +39,7 @@ router = APIRouter(
     tags=["Admin"],
     dependencies=[Depends(require_admin)],
 )
+router.include_router(crm_admin.router)
 
 
 def _enforce_admin_body_size(request: Request) -> None:
