@@ -493,6 +493,9 @@ Read-only просмотр кошелька для саппорта.
 
 **Коды:** `200`; `401`; `404` (`user_not_found`); `429`; `5xx`.
 
+### CRM: capabilities и сайт сервиса (admin API v1.12)
+`GET /v1/admin/capabilities`, `GET`/`PUT /v1/admin/site`, `PUT /v1/admin/site/settings` (заголовок `X-Admin-Key` или `X-Admin-Token`) и публичные `GET`/`HEAD` `/`, `/privacy`, `/terms`, `/support` (HTML, без авторизации; до первой публикации — `404`). Тело `PUT /v1/admin/site` — до 4 МиБ. Контракт и особенности инстанса — [modules/admin/02-api-contracts.md](modules/admin/02-api-contracts.md#crm-capabilities-и-сайт-сервиса-admin-api-v112).
+
 ---
 
 ## 10. Website-builder / Preview

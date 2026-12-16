@@ -136,6 +136,7 @@ OpenAPI-тексты (`summary`, `description` эндпоинтов, `Field(desc
 | `Tokens` | `POST /v1/tokens/purchase`, `GET /v1/tokens/products` | `bearerAuth` | Покупка пакетов токенов и каталог продуктов. |
 | `BYOK` | `POST /v1/byok/set`, `POST /v1/byok/toggle`, `POST /v1/byok/delete` | `bearerAuth` | Свой ключ Anthropic: сохранение, включение, удаление. |
 | `Admin` | `POST /v1/admin/wallet/grant`, `GET /v1/admin/wallet/{userId}` | `adminToken` | Операторские действия: начисление и просмотр кошелька. Авторизация — `X-Admin-Token`. |
+| `Admin (CRM service site)`, `Service site` | `GET`/`PUT /v1/admin/site`, `PUT /v1/admin/site/settings`; `GET /`, `/privacy`, `/terms`, `/support` | `adminToken`; none | Сайт сервиса, публикуемый CRM (admin API v1.12, [modules/admin](modules/admin/02-api-contracts.md#crm-capabilities-и-сайт-сервиса-admin-api-v112)). Теги заданы в `admin_site.py`, в `_OPENAPI_TAGS` не объявлены. |
 | `Preview` | `GET /v1/preview/{projectId}/{token}/{path}` | none | Публичная отдача сгенерированных сайтов по подписанной ссылке (авторизация в подписи, без JWT, [ADR-010](adr/ADR-010-backend-hosted-preview.md)). |
 | `Chats` | `GET/PATCH/DELETE /v1/chats[/{id}]` (+ `/{id}/steps`) | `bearerAuth` | История чатов: список, переименование, удаление, шаги. |
 | `Profile` | `GET/PATCH /v1/profile` | `bearerAuth` | Профиль пользователя. |

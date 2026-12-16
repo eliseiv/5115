@@ -3,7 +3,7 @@
 Все admin-эндпоинты под префиксом `/v1/admin/*`. Авторизация — заголовок `X-Admin-Token` (изолированный
 admin-секрет, [ADR-009](../../adr/ADR-009-admin-token-auth.md)), зависимость `require_admin`. **Пользовательский
 JWT не авторизует admin-действия.** Отсутствие/несовпадение токена → `401`. Отдельный rate limit (дефолт 10 req/min
-per source IP, конфигурируемо), `extra='forbid'`, тело ≤ 8 KB.
+per source IP, конфигурируемо), `extra='forbid'`, тело ≤ 8 KB (кроме `PUT /v1/admin/site` — [ниже](#crm-capabilities-и-сайт-сервиса-admin-api-v112)).
 
 ## POST /v1/admin/wallet/grant
 Начисление кредитов пользователю (саппорт/компенсация).
@@ -133,3 +133,16 @@ Admin-grant **не создаёт** пользователей. Причины:
 - Реальные пользователи создаются лениво при первом аутентифицированном запросе (ADR-007); к моменту легитимного
   admin-grant пользователь, как правило, уже существует. Если нужно начислить «наперёд» — это отдельный продуктовый
   вопрос, не решается тихим созданием строки. См. [Q-009-2](../../99-open-questions.md) (не блокер; дефолт — `404`).
+
+## CRM: capabilities и сайт сервиса (admin API v1.12)
+
+Контракт — ADR-252 §12 репозитория broad-crm; здесь — только особенности инстанса. Авторизация — `require_admin` (принимает `X-Admin-Key` CRM и `X-Admin-Token`), общий admin rate limit. Код — `src/app/api_gateway/routers/admin_site.py`, `src/app/admin/site.py`, `src/app/admin/site_render.py`.
+
+| Путь | Поведение |
+|---|---|
+| `GET /v1/admin/capabilities` | `{"contract_version": 1, "features": ["service_site"]}` — только реализованное (`CAPABILITIES_FEATURES` в `crm_admin.py`) |
+| `PUT /v1/admin/site` | Полная атомарная замена; тело ≤ 4 МиБ (`BODY_LIMIT`, точечное исключение в `SizeLimitMiddleware` только для `PUT` этого пути; считается и у тела без `Content-Length`); `X-Admin-Actor` > 255 → `400` |
+| `PUT /v1/admin/site/settings` | `app_name`, `support_email`; тело ≤ `ADMIN_SIZE_LIMIT_BODY` (8 KB); до первого `PUT /site` → `409` |
+| `GET /v1/admin/site` | Ревизия, настройки, отпечатки страниц; до публикации — `null`/`[]` |
+
+Публичные `GET`/`HEAD` `/`, `/privacy`, `/terms`, `/support` (вне `/v1`, без авторизации) — HTML по §12.5. До первого `PUT /v1/admin/site` все четыре — `404`: юридические документы v1.9 (`PUT /legal/*`, `legal_documents`) инстанс не реализовывал. `public_url` — `https://<SERVICE_DOMAIN>` или хост запроса. Изменения пишутся в `crm_site_changes` (`admin_site_updated`, `admin_site_settings_updated`; ревизии и отпечатки, без текстов). Таблицы — [03-data-model.md §24–26](../../03-data-model.md#таблицы-сайта-сервиса-миграция-0018-admin-api-v112-модуль-admin).

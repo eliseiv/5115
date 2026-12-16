@@ -1,7 +1,7 @@
 # Module: Admin
 
 - Статус: Реализован
-- Ответственность: операторские/саппорт-действия над аккаунтами под изолированной admin-авторизацией. Начисление кредитов (`wallet/grant`), read-only просмотр кошелька, ручная активация/продление подписки (`subscription/grant`, [ADR-048](../../adr/ADR-048-admin-subscription-grant.md)).
+- Ответственность: операторские/саппорт-действия над аккаунтами под изолированной admin-авторизацией. Начисление кредитов (`wallet/grant`), read-only просмотр кошелька, ручная активация/продление подписки (`subscription/grant`, [ADR-048](../../adr/ADR-048-admin-subscription-grant.md)), публикация сайта сервиса из CRM (admin API v1.12).
 
 ## Документы
 - [00-overview.md](00-overview.md)
@@ -16,6 +16,7 @@
 - `POST /v1/admin/wallet/grant` начисляет кредиты через существующий `WalletService.grant()`, идемпотентно по `idempotencyKey`, с обязательным `reason`; ответ `{newBalance, ledgerTxId, idempotentReplay}`.
 - `GET /v1/admin/wallet/{userId}` отдаёт баланс + последние ledger-транзакции (read-only).
 - `POST /v1/admin/subscription/grant` ([ADR-048](../../adr/ADR-048-admin-subscription-grant.md)) активирует/продлевает подписку (upsert `subscriptions` `status='active'`, `plan`, `expires_at`) **без** StoreKit-транзакции; срок = ровно одно из `expiresAt` (tz-aware, `>now()`) / `days` (>0); опц. начисление кредитов в том же запросе (дефолт `SUBSCRIPTION_CREDITS_PER_PERIOD`, явный `0` = без начисления) через `WalletService.grant`, идемпотентно по `idempotencyKey`; `404 user_not_found`; всё в одной транзакции; audit `admin_subscription_grant`.
+- CRM admin API v1.12: `GET /v1/admin/capabilities` (`features: ["service_site"]`), `GET`/`PUT /v1/admin/site`, `PUT /v1/admin/site/settings` и публичные `/`, `/privacy`, `/terms`, `/support` — [02-api-contracts.md](02-api-contracts.md#crm-capabilities-и-сайт-сервиса-admin-api-v112); таблицы `crm_site`, `crm_site_pages`, `crm_site_changes` (миграция `0018`).
 - Авторизация — изолированный `X-Admin-Token` ([ADR-009](../../adr/ADR-009-admin-token-auth.md)), отдельная зависимость `require_admin`, не пересекается с пользовательским JWT, не запускает provisioning, не трогает trial.
 - Аудит-событие `admin_grant` (actor=admin, reason, без секрета). Отдельный rate limit, strict validation, size-лимиты.
 

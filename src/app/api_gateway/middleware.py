@@ -9,6 +9,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp
 
+from app.admin.site import BODY_LIMIT as SITE_BODY_LIMIT
 from app.config import get_settings
 from app.observability.context import set_request_id, set_session_id, set_user_id
 
@@ -30,9 +31,11 @@ class CorrelationIdMiddleware(BaseHTTPMiddleware):
 class SizeLimitMiddleware(BaseHTTPMiddleware):
     """Rejects bodies exceeding the limit before parsing (413).
 
-    The general limit applies to all routes. Two routes get a RAISED transport limit because they
-    accept large base64 payloads that exceed the general ≤512KB cap; each raise is scoped to its
+    The general limit applies to all routes. Three routes get a RAISED transport limit because they
+    accept large payloads that exceed the general ≤512KB cap; each raise is scoped to its
     own route so the attack surface for accepting a large payload is not widened globally:
+      - PUT /v1/admin/site — the whole service site in one body (admin API v1.12, <= 4 MiB). Exact
+        path and method: PUT /v1/admin/site/settings keeps the general limit;
       - /v1/chat/run — inline base64 attachments (ADR-020, 05-security.md);
       - POST /v1/workspaces/{id}/files — base64 workspace knowledge-file upload (ADR-045). Matched
         by path prefix+suffix (the path carries the workspace id), method-agnostic like the
@@ -41,6 +44,7 @@ class SizeLimitMiddleware(BaseHTTPMiddleware):
     """
 
     _CHAT_RUN_PATH = "/v1/chat/run"
+    _SITE_PATH = "/v1/admin/site"
     _WORKSPACES_PREFIX = "/v1/workspaces/"
     _FILES_SUFFIX = "/files"
 
@@ -51,7 +55,9 @@ class SizeLimitMiddleware(BaseHTTPMiddleware):
         self._chat_run_limit = settings.attachment_request_body_limit
         self._workspace_files_limit = settings.workspace_request_body_limit
 
-    def _limit_for(self, path: str) -> int:
+    def _limit_for(self, path: str, method: str = "POST") -> int:
+        if method == "PUT" and path == self._SITE_PATH:
+            return SITE_BODY_LIMIT
         if path == self._CHAT_RUN_PATH:
             return self._chat_run_limit
         if path.startswith(self._WORKSPACES_PREFIX) and path.endswith(self._FILES_SUFFIX):
@@ -62,7 +68,7 @@ class SizeLimitMiddleware(BaseHTTPMiddleware):
         content_length = request.headers.get("content-length")
         if content_length is not None:
             try:
-                if int(content_length) > self._limit_for(request.url.path):
+                if int(content_length) > self._limit_for(request.url.path, request.method):
                     return self._too_large(request)
             except ValueError:
                 pass

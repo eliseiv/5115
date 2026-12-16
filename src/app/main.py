@@ -18,6 +18,7 @@ from app.api_gateway.middleware import (
 from app.api_gateway.rate_limit import close_redis
 from app.api_gateway.routers import (
     admin,
+    admin_site,
     auth,
     billing_adapty,
     billing_cloudpayments,
@@ -251,6 +252,8 @@ def create_app() -> FastAPI:
     ):
         app.include_router(module.router)
     app.include_router(health.router)
+    # Admin API v1.12: the service site at /, /privacy, /terms, /support (outside /v1).
+    app.include_router(admin_site.public_router)
 
     return app
 

@@ -180,6 +180,10 @@ _TABLES = (
     "wallets",
     "subscriptions",
     "users",
+    # Service site (admin API v1.12, migration 0018): no FK to users, so listed explicitly.
+    "crm_site",
+    "crm_site_pages",
+    "crm_site_changes",
 )
 
 

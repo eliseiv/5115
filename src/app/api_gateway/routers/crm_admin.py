@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import datetime
 import uuid
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Path, Query, Request
 
@@ -30,6 +30,12 @@ from app.schemas.crm_admin import (
 )
 
 router = APIRouter(tags=["Admin (CRM)"])
+
+# Only what this instance implements: CRM gates its features on this list alone. The v1 user
+# routes below are the base contract and carry no feature names; the v1.1+ extensions
+# (products/pricing writes, requests.costs, credentials, legal documents) are not implemented.
+CAPABILITIES_FEATURES = ("service_site",)
+CONTRACT_VERSION = 1
 
 
 async def _enforce_admin_rate_limit(request: Request) -> None:
@@ -201,3 +207,9 @@ async def crm_grant_subscription(
         )
     except UserNotFoundError as exc:
         raise HTTPException(status_code=404, detail="user not found") from exc
+
+
+@router.get("/capabilities", summary="CRM: возможности инстанса (admin API)")
+async def crm_capabilities(request: Request) -> dict[str, Any]:
+    await _enforce_admin_rate_limit(request)
+    return {"contract_version": CONTRACT_VERSION, "features": list(CAPABILITIES_FEATURES)}
